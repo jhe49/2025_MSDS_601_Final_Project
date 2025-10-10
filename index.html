@@ -167,10 +167,10 @@ Through this blog, we will explore regression splines and see how they could be 
       </p>
 
        <ul>
-        <li><strong>Cube Spine:</strong> A spline made up of piecewise cubic polynomials (degree 3).</li>
-        <li><strong>Natural Spline:</strong> A cubic spline with extra constraints at the boundaries.</li>
+        <li><strong>Cube Spine:</strong> Made up of piecewise cubic polynomials (degree 3).</li>
+        <li><strong>Natural Spline:</strong> A cubic spline but with extra constraints at the boundaries.</li>
         <li><strong>Smoothing Spline:</strong> A regularized version of a natural cubic spline.</li>
-        <li><strong>Penalized Spline (P-spline):</strong>A more general and efficient version of the smoothing spline.</li>
+        <li><strong>Penalized Spline (P-spline):</strong>A more general, but safer version of the smoothing spline.</li>
       </ul>
 
 
@@ -259,6 +259,71 @@ when lambda is large, the line becomes almost a straight line (underfitting). Id
 smooth, balanced curve that truly captures the data.
 </p>
 
+<p>
+What is flexibility? An analogy to understand flexibility is below: 
+</p>
+
+<p>
+Imagine you have a flexible ruler and a set of scattered data points drawn on a board. If you bend the ruler sharply to touch 
+every point, it’ll look unnatural and you’ll be overfitting. If you keep the ruler too stiff and don’t bend it enough, it’ll 
+miss important patterns you’re underfitting as it's too simple to capture the real trends. A smoothing spline finds the perfect 
+balance, it bends just enough to capture the overall shape while staying smooth.One of the drawbacks for Smoothing splines 
+however, is that because it accounts for every single data point, it can be computationally heavy.
+
+</p>
+
+
+<p>
+Smoothing splines are a special case of what are called Penalized Splines, or P-splines. P-splines generalize the same core 
+idea of balancing the fit and smoothness via regularizing and the use of a penalty term. However, P-splines, in general, are 
+more efficient and have some key differences from Smoothing splines. 
+</p>
+
+
+<p>
+You can view P-splines as a “flexible” smoothing tool. The key characteristic about P-splines is that the knots are also placed 
+automatically rather than manually, but instead of being placed for every data point like in Smoothing splines, P-splines place 
+their knots in fewer, evenly placed knots in the range of x . Rather than a natural square base, it uses a B-spline base and 
+similarly incorporates a penalty term. The penalty term, however, is on the coefficients rather than the curviness.
+</p>
+
+<p style="text-align: center; font-weight: bold;">SSE+λ∑(Δdβj​)^2 </p>
+
+
+<p>
+Note that the formula is almost the same as Smoothing splines, but the second part of the equation (Δdβj​)^2, penalizes any big 
+jumps in the difference in coefficient. The delta represents any difference in beta values, which can be visualized as (β2​−β1​)^2. 
+The idea is to find the smallest difference between the coefficients while keeping a good fit for the data. The lambda value 
+that you choose can adjust which beta values are a good fit: a large lambda value will make the beta values more 
+similar (make a less wiggly curve) while a small lambda will make a more wiggly curve, or <strong>flexible</strong> curve. 
+
+</p>
+
+
+<p>
+Choosing between P-splines or Smoothing splines can be difficult to choose from. The discussion of flexibility versus 
+interpretability is the best way to conceptualize how to choose which spline to use. Flexibility refers to how smooth or 
+curvy the model is, while interpretability refers to one’s ability to understand the model.Because Smoothing splines use a 
+knot at every data point, they are considered very flexible. For small data sets the data points are more meaningful, this 
+can be extremely useful in understanding the entire scope of your data. However, in large, noisy data points with existing 
+errors, having curviness would make the model impossible to read and would highlight points that do not contribute meaningfully. 
+P-splines, while still flexible, would be a better choice, where the knots are placed evenly rather than for every single data 
+point. The model would be less curvy than the Smoothing spline, but much easier to interpret in terms of understanding the data 
+that you are working with.
+
+</p>
+
+
+<p>
+What happens if you have multiple predictors, and you anticipate each to have nonlinear attributes to them? You would use 
+what is called a <strong>Generalized Additive Model (GAM)</strong>. You combine all the different spline regressions into one model, fitting a 
+separate smooth curve for the predictors, which can then better predict the outcome. GAMs are extremely powerful because the predictors can all 
+have different smoothness and flexibilities, and can use different spline regressions like cubic, natural, smoothness spline, or P-splines. 
+This allows us to capture and interpret complex and non-linear models that might have different features about them.
+
+</p>
+
+
 
 
 
@@ -287,11 +352,31 @@ smooth, balanced curve that truly captures the data.
       <h3>Applications in the Real World</h3>
 
       <p>
-        Spline regression is widely used in fields where relationships between variables are smooth but nonlinear. Some examples of spline regression in the real world are in finance and economics, 
-        for modeling stock prices, or yield curves; and in medicine for dose-response curves and growth trends.  Overall, spline regression is ideal for capturing complex, nonlinear trends and 
-        continuous data across many fields.
-
+      Spline regression is widely used in fields where relationships between variables are smooth but nonlinear. 
+      Examples of spline regression in the real world include:
       </p>
+
+      <ul>
+        <li><strong>Modeling diminishing returns:</strong> Advertising spending versus sales. At first the relationship between the
+           two look linear, as increasing advertising spending would increase sales, but at a certain point, the effect of 
+           advertising spending levels off, no longer driving sales. A spline regression would be a use case to capture this 
+           non-linear relationship than a linear regression. </li>
+        <li><strong>Modeling inconsistent patterns:</strong> Health-related modeling often inconsistent. For example, modeling. 
+          Modeling blood pressure or cholesterol compared to age, or heart-rate compared to exercise intensity generally increases, 
+          but rather inconsistently and in a non-linear way. A spline would highlight the general trends but accurately map the 
+          inconsistencies compared to a standard linear regression. </li>
+        <li><strong>Modeling Smoothing Splines vs P-Splines:</strong>In the example of advertising spending versus sales, you would use a Smoothing spline 
+          if it had a small, clean dataset where all the data points are important (ex. looking at only one month historical data), 
+          and wanted to automatically capture the small variations in the data. If you were looking at a very noisy and messy version 
+          of this data (ex. spending data across multiple campaigns over multiple years), you would use P-splines as the automated, 
+          evenly spaced knots would prevent the regression line from overfitting the noise. Both would capture diminishing returns 
+          but allow for different interpretability depending on the data you’re working with.</li>
+        <li><strong>Modeling Cubic vs Natural Splines:</strong>You would use a cubic spline to model the blood pressure example if you want manual control over where you place the 
+          knots (ex. At age 30, 50, and 70) and flexibility of the date ranges in your data. You would use a natural spline if you wanted to 
+          show the model flattening out at the boundaries (below age 20 and after age 80) if blood pressure stays consistent below these ages, respectively.</li>
+      </ul>
+
+
       
       <h3>Insights & Summary</h3>
 
