@@ -1,4 +1,7 @@
 # 2025_MSDS_601_Final_Project
 #Regression-Splines
 
-Final Project for MSDS601
+Please check this site: 
+https://amazing-rabanadas-b92c67.netlify.app/
+
+To learn about regression splines!!!
