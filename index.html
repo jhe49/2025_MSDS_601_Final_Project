@@ -381,27 +381,44 @@ This allows us to capture and interpret complex and non-linear models that might
       <h3>Insights & Summary</h3>
 
       <p>
-        Spline Regression allows us to model non-linear relationships between variables, and can be able to capture more complex patterns and relationships 
-        which a simple linear regression would not be able to do. It can do so by dividing the predictors into different intervals, and fit simple 
-        functions like polynomials into each of those intervals. 
+       Spline regression is used in fields where the relationships for variables are smooth and nonlinear. As highlighted earlier, some examples in the real world for spline regression are in the business and medical sectors, where regressions are often non-linear.  Overall, spline regression is an ideal tool for capturing complex, nonlinear trends and continuous data for many fields
+
       </p>
 
 
       <p>
-        Some pitfalls of spline regression is that if too many knots are being used, then splines can overfit, making the model capture noise and fail to 
-        generalize to new, unseen data. Choosing the location of the knots can also strongly affect the model. A poorly chosen location of a knot could be, 
-        too many knots in one interval or too little knots in intervals with sharp changes. These issues can cause the model to miss important trends or 
-        even create unnatural bends. Another potential issue of spline regression is that it increases the number of parameters and makes the model more 
-        complex. This becomes harder to explain the relationship between two variables in simple terms. 
+        Spline Regression, along with GAMs, allows us to model non-linear relationships between variables, and can be able to capture more 
+        complex patterns and relationships which a simple linear regression would not be able to do. It can do so by dividing the 
+        predictors into different intervals through knots, and fit simple functions like polynomials into each of those intervals. 
       </p>
 
 
       <p>
-        When using spline regression, it is important to be mindful of the number and placement of knots. Spline regression can model complex nonlinear 
-        relationships very effectively, but careful attention is required in choosing how many knots to use, how to divide the predictor variable into 
-        intervals, and how to interpret the results, which can become quite complex. Additionally, other potential pitfalls, such as overfitting or 
-        unnatural bends in the curve, should be considered.
+      The major pitfalls of spline regression is variability that you can choose from.  The subject of Spline regression highlights the 
+      importance of knowing your data well so that you can choose the best regression model to use and the variables to use. 
+      Each type of spline has its own value, drawbacks, and case use, and being aware of when to use which one is important.
       </p>
+
+
+      <p>
+        For example, the choice of manually choosing the knot can be difficult, as well as the amount of knots you choose drastically 
+        impact your regression line. We covered the variability that exists, like smoothness, flexibility, the different types of 
+        splines and different lambdas. We also addressed the different issues that can be caused from these variabilities, 
+        like over-fitting. Again, these issues can only be minimized through understanding the data and problem you’re working with. 
+        A poorly chosen knot can change the entire interpretation of the data, and cause us to miss important trends or alter our 
+        understanding of the real world. Too many knots in or too little knots dynamically change the smoothness of the lines. 
+        On top of that, lambda values for P-splines and Smoothing splines also cause major variability in the smoothness of the graph. 
+        In all, Spine regression is a great tool for nonlinear regression, but requires a deep level of understanding of the data you 
+        work with and the spline you’re using.
+      </p>
+
+      <p>
+        In all, when using spline regression, it is important to be mindful of the number and placement of knots, the 
+        variables you’re using, and the best type of spline to use. Spline regression can model complex nonlinear relationships 
+        well, but careful attention is required in order to preserve interpretability and prevent issues like overfitting and 
+        unnatural bends. 
+      </p>
+
 
       <h3>Try It Yourself</h3>
       <p>
