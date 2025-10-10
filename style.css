@@ -53,8 +53,9 @@ header p {
 
 /* Plots layout */
 .plots {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 1.5rem;
   padding: 1.5rem;
 }
@@ -63,6 +64,8 @@ header p {
   border-radius: 10px;
   padding: 1rem;
   box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  flex: 1 1 400px;
+  max-width: 600px;
 }
 
 /* Metrics table */
@@ -84,35 +87,131 @@ header p {
   background: #f9fafb;
 }
 
-/* Blog section */
-#blog {
-  padding: 2rem;
-  max-width: 850px;
-  margin: 0 auto;
-}
-#blog h2 {
-  font-size: 1.8rem;
-  margin-bottom: 1rem;
-  color: #0f172a;
-}
-#blog h3 {
-  margin-top: 1.5rem;
-  color: #1e293b;
-}
-#blog p {
-  margin-bottom: 1rem;
-}
-#blog ul {
-  padding-left: 1.5rem;
-}
-#blog li {
-  margin-bottom: 0.5rem;
+/* Blog container for centered content */
+.blog-container {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 1rem;
+  text-align: left;
 }
 
-/* Responsive */
-@media (max-width: 900px) {
-  .plots {
-    grid-template-columns: 1fr;
-  }
+/* Side-by-side comparison section */
+/* Ensure side-by-side layout for spline vs polynomial comparison */
+#side_by_side_section {
+  display: flex;
+  justify-content: center;  /* center horizontally */
+  align-items: flex-start;  /* align top edges */
+  gap: 2rem;                /* spacing between the plots */
+  flex-wrap: nowrap;         /* force no wrapping */
 }
+
+/* General styling for your plots section */
+/* Side-by-side layout for plots */
+.side_by_side_section {
+  display: flex;               /* enable flexbox */
+  justify-content: center;     /* center the plots horizontally */
+  gap: 20px;                   /* space between the two plots */
+  flex-wrap: nowrap;           /* prevents stacking on desktops */
+  margin: 40px 0;              /* spacing above and below */
+}
+
+.side_by_side_section .plot-box {
+  flex: 1 1 45%;               /* grow/shrink, base width 45% */
+  min-width: 300px;            /* ensures plots don't get too narrow */
+  max-width: 600px;            /* optional limit on large screens */
+  text-align: center;          /* center the headings */
+}
+
+.side_by_side_section .plot-box > div {
+  width: 100%;                 /* plot fills its container */
+  height: 400px;               /* fixed height for consistency */
+}
+
+.side_by_side_section {
+  display: flex;
+  flex-wrap: wrap; /* wraps on small screens */
+  justify-content: center;
+  gap: 30px; /* space between plots */
+  margin: 20px 0;
+}
+
+.side_by_side_section .plot-box {
+  flex: 1 1 400px; /* grow, shrink, min width 400px */
+  max-width: 600px;
+}
+
+
+
+/* --- TRY IT YOURSELF Section Layout --- */
+/* Try It Yourself plots side by side */
+.try-plots {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: nowrap; /* keep side by side */
+  margin-bottom: 1.5rem;
+}
+
+.try-plots .plot-box {
+  flex: 1 1 0; /* allow flexible width */
+  min-width: 500px; /* optional: prevent too small on small screens */
+  background: white;
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* Make Plotly graphs fill the box */
+#fit_plot, #residual_plot {
+  width: 100% !important;
+  height: 500px !important; /* adjust height if needed */
+}
+
+/* Smoothing & P-Splines demo styling */
+#smoothing_demo .try-container {
+  max-width: 1000px;
+  margin: 2rem auto;
+  padding: 1rem;
+}
+
+#smoothing_demo .controls {
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+#spline_demo_plot {
+  width: 100% !important;
+  height: 450px !important;
+}
+
+
+.single_plot_section {
+    text-align: center;
+    margin: 40px 0;
+}
+
+.controls {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.controls label {
+    font-weight: bold;
+}
+
+input[type="range"] {
+    width: 150px;
+}
+
+.plot-box {
+    display: inline-block;
+    width: 80%;
+    max-width: 1000px;
+}
+
 

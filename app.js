@@ -1,10 +1,10 @@
-// --- Generate simulated nonlinear data ---
+// --- Generate main simulated data ---
 const N = 200;
 const X = Array.from({length:N}, (_,i)=> i*10/(N-1));
 const y_true = X.map(x => Math.sin(x) + 0.3*x);
-const y = y_true.map(v => v + (Math.random()-0.5)*1); // add noise
+const y = y_true.map(v => v + (Math.random()-0.5)*1);
 
-// --- Polynomial regression helper ---
+// --- Polynomial regression helpers ---
 function polyFit(x, y, degree) {
     const Xmat = x.map(xi => Array.from({length: degree+1}, (_, j) => Math.pow(xi, j)));
     const Xt = math.transpose(Xmat);
@@ -66,40 +66,6 @@ function naturalSpline(x, y, knots) {
     });
 }
 
-// --- Update cubic vs natural spline plot ---
-function updateSplineComparison() {
-    const knots = parseInt(document.getElementById('knots').value);
-
-    const y_cubic = cubicSpline(X, y, knots);
-    const y_natural = naturalSpline(X, y, knots);
-
-    const x_min = Math.min(...X);
-    const x_max = Math.max(...X);
-    const step = (x_max - x_min)/(knots+1);
-    const knot_positions = Array.from({length:knots}, (_,i)=> x_min + (i+1)*step);
-
-    const knot_lines = knot_positions.map(k => ({
-        x: [k,k],
-        y: [Math.min(...y), Math.max(...y)],
-        mode: 'lines',
-        line: {dash:'dot', color:'gray'},
-        name:'Knot',
-        showlegend:false
-    }));
-
-    Plotly.newPlot('spline_comparison_plot', [
-        {x:X, y:y, mode:'markers', name:'Data'},
-        {x:X, y:y_cubic, mode:'lines', name:'Cubic Spline', line:{color:'blue'}},
-        {x:X, y:y_natural, mode:'lines', name:'Natural Spline', line:{color:'red', dash:'dash'}},
-        ...knot_lines
-    ], {
-        title:'Cubic vs Natural Spline',
-        margin:{t:40},
-        xaxis:{title:'X'},
-        yaxis:{title:'Y'}
-    });
-}
-
 // --- Update main plots ---
 function updatePlots() {
     const degree = parseInt(document.getElementById('degree').value);
@@ -129,7 +95,7 @@ function updatePlots() {
         <tr><td>RMSE</td><td>${rmse.toFixed(3)}</td></tr>
     `;
 
-    // Knot positions for main fit plot
+    // Knot lines for main fit plot
     const x_min = Math.min(...X);
     const x_max = Math.max(...X);
     const step = (x_max - x_min)/(knots+1);
@@ -140,18 +106,17 @@ function updatePlots() {
         y: [Math.min(...y), Math.max(...y)],
         mode:'lines',
         line:{dash:'dot', color:'gray'},
-        name:'Knot',
         showlegend:false
     }));
 
-    // --- Update fit plot ---
+    // --- Fit plot ---
     Plotly.newPlot('fit_plot', [
         {x:X, y:y, mode:'markers', name:'Data'},
         {x:X, y:y_pred, mode:'lines', name:'Fitted'},
         ...knot_lines
     ], {margin: { t: 30 }});
 
-    // --- Update residual plot with color by magnitude ---
+    // --- Residual plot ---
     const maxResidual = Math.max(...residuals.map(r => Math.abs(r)));
     const colors = residuals.map(r => {
         const intensity = Math.min(1, Math.abs(r)/maxResidual);
@@ -172,17 +137,164 @@ function updatePlots() {
         xaxis:{title:'Predicted Y'},
         yaxis:{title:'Residuals'}
     });
+}
 
-    // --- Update cubic vs natural spline comparison ---
-    updateSplineComparison();
+// --- Side-by-side comparison plot ---
+function updateSideBySidePlot() {
+    const degree = parseInt(document.getElementById('degree').value);
+    const knots = parseInt(document.getElementById('knots').value);
+
+    const N_sim = 200;
+    const X_sim = Array.from({length:N_sim}, (_,i)=> i*10/(N_sim-1));
+    const y_true_sim = X_sim.map(x => Math.sin(x) + 0.2*x);
+    const y_sim = y_true_sim.map(v => v + (Math.random()-0.5)*0.8);
+
+    const beta_poly = polyFit(X_sim, y_sim, degree);
+    const y_poly = polyPredict(beta_poly, X_sim);
+    const y_spline = cubicSpline(X_sim, y_sim, knots);
+
+    const x_min = Math.min(...X_sim);
+    const x_max = Math.max(...X_sim);
+    const step = (x_max - x_min)/(knots+1);
+    const knot_positions = Array.from({length:knots}, (_,i)=> x_min + (i+1)*step);
+    const knot_lines = knot_positions.map(k => ({
+        x: [k,k],
+        y: [Math.min(...y_sim), Math.max(...y_sim)],
+        mode:'lines',
+        line:{dash:'dot', color:'gray'},
+        showlegend:false
+    }));
+
+    // --- No spline plot ---
+    Plotly.newPlot('no_spline_plot', [
+        {x:X_sim, y:y_sim, mode:'markers', name:'Data'},
+        {x:X_sim, y:y_poly, mode:'lines', name:'Polynomial Fit', line:{color:'blue'}}
+    ], {margin:{t:30}, xaxis:{title:'X'}, yaxis:{title:'Y'}});
+
+    // --- With spline plot ---
+    Plotly.newPlot('with_spline_plot', [
+        {x:X_sim, y:y_sim, mode:'markers', name:'Data'},
+        {x:X_sim, y:y_spline, mode:'lines', name:'Cubic Spline', line:{color:'red'}},
+        ...knot_lines
+    ], {margin:{t:30}, xaxis:{title:'X'}, yaxis:{title:'Y'}});
 }
 
 // --- Event listeners ---
-document.getElementById('degree').addEventListener('change', updatePlots);
+document.getElementById('degree').addEventListener('change', () => {
+    updatePlots();
+    updateSideBySidePlot();
+});
 document.getElementById('model_type').addEventListener('change', updatePlots);
-document.getElementById('knots').addEventListener('input', updatePlots);
+document.getElementById('knots').addEventListener('input', () => {
+    updatePlots();
+    updateSideBySidePlot();
+});
 
-// --- Initial plot ---
+// --- B-spline basis (cubic) using Cox–de Boor ---
+function buildBSplineBasis(x, knots, degree=3){
+    const k = degree;
+    const allKnots = [
+        ...Array(k).fill(knots[0]),
+        ...knots,
+        ...Array(k).fill(knots[knots.length-1])
+    ];
+
+    function coxDeBoor(xi, i, k, t){
+        if(k===0) return (t[i]<=xi && xi<t[i+1]) ? 1 : 0;
+        const left = ((xi - t[i]) / (t[i+k]-t[i] || 1e-10)) * coxDeBoor(xi, i, k-1, t);
+        const right = ((t[i+k+1]-xi) / (t[i+k+1]-t[i+1] || 1e-10)) * coxDeBoor(xi, i+1, k-1, t);
+        return left + right;
+    }
+
+    const B = [];
+    for(let xi of x){
+        const row = [];
+        for(let i=0; i<allKnots.length - k -1; i++){
+            row.push(coxDeBoor(xi, i, k, allKnots));
+        }
+        B.push(row);
+    }
+    return B;
+}
+
+// --- Fit P-spline (penalty on 2nd differences) ---
+function fitPSpline(x, y, knots, lambda=10){
+    const B = buildBSplineBasis(x, knots);
+    const Bt = math.transpose(B);
+    const BtB = math.multiply(Bt, B);
+
+    const nBasis = B[0].length;
+    const D = math.zeros(nBasis-2, nBasis)._data;
+    for(let i=0; i<nBasis-2; i++){
+        D[i][i] = 1;
+        D[i][i+1] = -2;
+        D[i][i+2] = 1;
+    }
+    const P = math.multiply(lambda, math.multiply(math.transpose(D), D));
+
+    const BtB_pen = math.add(BtB, P);
+    const BtY = math.multiply(Bt, y);
+    const coef = math.multiply(math.inv(BtB_pen), BtY);
+    return coef;
+}
+
+// --- Predict using P-spline coefficients ---
+function predictPSpline(coef, x, knots){
+    const B = buildBSplineBasis(x, knots);
+    return B.map(row => row.reduce((sum,b,i)=> sum+coef[i]*b,0));
+}
+
+// --- Update smoothing/P-spline demo ---
+function updateSmoothingDemo(){
+    const lambda = parseFloat(document.getElementById('spline_lambda').value);
+    const nKnots = parseInt(document.getElementById('spline_knots').value);
+
+    const x_min = Math.min(...X);
+    const x_max = Math.max(...X);
+    const step = (x_max - x_min)/(nKnots+1);
+    const knots = Array.from({length:nKnots}, (_,i)=> x_min + (i+1)*step);
+
+    const coefSmooth = fitPSpline(X, y, knots, lambda);
+    const ySmooth = predictPSpline(coefSmooth, X, knots);
+
+    const coefP = fitPSpline(X, y, knots, lambda*0.5);
+    const yP = predictPSpline(coefP, X, knots);
+
+    const knotLines = knots.map(k => ({
+        x:[k,k],
+        y:[Math.min(...y), Math.max(...y)],
+        mode:'lines',
+        line:{dash:'dot', color:'gray'},
+        showlegend:false
+    }));
+
+    Plotly.newPlot('spline_demo_plot', [
+        {x:X, y:y, mode:'markers', name:'Data'},
+        {x:X, y:ySmooth, mode:'lines', name:'Smoothing Spline', line:{color:'green', width:3}},
+        {x:X, y:yP, mode:'lines', name:'P-Spline', line:{color:'orange', width:3, dash:'dash'}},
+        ...knotLines
+    ], {
+        margin:{t:30},
+        xaxis:{title:'X'},
+        yaxis:{title:'Y'}
+    });
+}
+
+// --- Event listeners for smoothing/P-spline ---
+document.getElementById('spline_lambda').addEventListener('input', updateSmoothingDemo);
+document.getElementById('spline_knots').addEventListener('input', updateSmoothingDemo);
+
+// Update displayed slider values
+const splineKnotsSlider = document.getElementById('spline_knots');
+const splineKnotsVal = document.getElementById('spline_knots_val');
+splineKnotsSlider.addEventListener('input', () => { splineKnotsVal.textContent = splineKnotsSlider.value; });
+
+const splineLambdaSlider = document.getElementById('spline_lambda');
+const splineLambdaVal = document.getElementById('spline_lambda_val');
+splineLambdaSlider.addEventListener('input', () => { splineLambdaVal.textContent = splineLambdaSlider.value; });
+
+// --- Initial plots ---
 updatePlots();
-
+updateSideBySidePlot();
+updateSmoothingDemo();
 

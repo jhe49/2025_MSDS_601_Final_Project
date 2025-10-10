@@ -12,14 +12,319 @@
   <!-- Your CSS styling -->
   <link rel="stylesheet" href="style.css" />
 </head>
+
+
 <body>
   <header>
-    <h1>Regression Splines and Nonlinear Regression</h1>
-    <p>Interactive demo: fit OLS, polynomial, cubic splines, and natural splines to data</p>
+    <h1>Regression Splines</h1>
+    <p>By: Jenna Rashkovsky, Noam Fein, Joshua He </p>
   </header>
 
+  
+  <section id="blog">
+    <div class="blog-container">
+      <h2>INTRODUCTION
+</h2>
+      <p>
+        Have you ever noticed that not every relationship in life follows a straight line? Take exercise and health, for example. 
+        When you start working out, even small changes like walking can make a big difference. With more exercise, your strength and overall health continue to improve. However, after a certain point, 
+        the benefits start to dwindle and too much exercise can actually have the opposite effect. This is one of countless real world relationships that don’t follow a  perfectly linear pattern. So, how 
+        do we describe and measure relationships like these that curve?
+      </p>
+
+      <p>
+      First of all, if we were to try to use simple linear regression on these types of patterns and just fit a straight line through the data, we would miss the true pattern. In the previous example, fitting a straight 
+      line would tell us that exercising as much as possible would make us the healthiest, which we know is definitely not true. 
+      </p>
+<p>
+That is where nonlinear regression comes in. Rather than forcing data into a straight line, nonlinear regression allows us to actually model curves. 
+</p>
+
+<p>
+Let’s create a simple picture from our example above. Using simple linear regression, 
+we might describe the relationship between the two as:
+</p>
+
+<p style="text-align: center; font-weight: bold;">Health = 20 + 5 * Exercise</p>
+
+<p>
+In this equation, we could look at “Health” as a health score and “Exercise” as hours per week of exercise. This model is 
+therefore telling us that for each additional hour of exercise, our health score will increase by 5 points. As we said before, 
+this clearly isn’t true, as exercising an insane amount could cause more harm than good. 
+</p>
+
+<p>
+In contrast, a nonlinear regression model could look like this:
+</p>
+
+<p style="text-align: center; font-weight: bold;">Health = 20 + 5 * Exercise - 1.2 * Exercise^2</p>
+
+<p>
+If we were to graph this equation, we would be able to see that it is an upside down parabola. As a result, this shows that this model 
+represents how health improves quickly at first with more exercise, but then levels off and eventually starts to decrease with too much exercise. 
+This curved pattern matches the real life behavior between the two variables much better than the simple straight line we looked at. 
+</p>
+
+<p>
+While this seems like a great solution to modeling real-world relationships, nonlinear regression has its own limitations. Nonlinear models can be 
+difficult to interpret, as the equations are typically much more complex. Unlike simple linear regression, we can’t just give an explanation like
+“For every X, Y increases by a certain amount.” Nonlinear models can also get unstable or overly complex, especially when the relationship changes shape 
+among different parts of the data.
+</p>
+
+<p>
+That’s where <strong>regression splines </strong> come in. Splines give a nice middle ground between simple linear regression and nonlinear regression. Instead of trying to fit one big curve to all the data, splines break it up into smaller pieces and fit smooth curves within each piece. As a result, this model becomes flexible enough to catch nonlinear trends but is still stable and easier to interpret, 
+</p>
+
+<p>
+Through this blog, we will explore regression splines and see how they could be useful when modeling data. 
+
+</p>
+
+      <h3>Key Concepts</h3>
+      
+      <p>
+        In order to fully understand regression splines, we need to look at the key components that make splines work. 
+
+      </p>
+
+      <h3 style="text-align: center;">KNOTS</h3>
+      <p>
+        The first component is a knot. Knots are specific points along the x-axis where we divide the data into different regions. For instance, 
+        if we had data points that were increasing and then started decreasing, we would put our knot at the top where the change happens. We would 
+        then split our data up into two sections, the increasing section and the decreasing section. The placement of the knot allows us to see where 
+        the curve can essentially “bend,” as the data is changing shape at that point. We want to place knots in places where we see more variability 
+        and less knots in places that appear to already be stable.
+      </p>
+
+      <p>
+        Knots are important because they allow the spline to be flexible. Rather than just forcing a single curve on all our data, knots help us break 
+        up the data into smaller and more manageable pieces. This also helps keep the model stable.
+      </p>
+
+      <p>
+        To understand this, imagine trying to fit a single wavy function such as a sine curve through all your data. The line might end up bending back 
+        and forth constantly, trying to follow every tiny fluctuation. The problem is that some of those ups and downs are probably just random noise, 
+        not real trends in the data. This therefore causes the model to become way too flexible and unstable. The knots allow for splines to help with 
+        this problem, as the bends will now only happen when the data actually changes direction at the knots. 
+      </p>
+
+      <h3 style="text-align: center;">DEGREES</h3>
+
+      <p>
+        Next, we need to talk about degrees. No, this isn’t referring to angles of a triangle. In the context of splines, the degree is referring to the 
+        degree of the polynomial that’s being fit within each region between the knots. For instance, degree 1 would be an equation such as y = x. This 
+        means a degree 1 spline would be fitting straight lines between each knot, causing the result to look like a series of connected line segments. 
+        Degree 2 would fit parabolas (y = x^2), degree 3 would fit smooth curved shapes that are not too wavy, and so on. 
+      </p>
+
+      <p>
+        The higher the degree is, the smoother the transitions are between regions. The way that you can think about it is by picturing what happens as 
+        the degree increases. If we have a degree of 1, straight lines are connecting, which would therefore cause the connection to be pointy rather than 
+        smooth. As we increase the degree, the transitions between each section starts blending together more naturally, as the lines become more curved. 
+
+      </p>
+
+      <p>
+      While higher degree splines allow for smoother fits, they also could possibly make the model too flexible. If the degree is too high, the curve may 
+      start overreacting to small random variations in the data. This is why cubic splines, splines with a degree of 3,  are often the preferred choice, as 
+      they provide the perfect middle ground. 
+      </p>
+
+      <h3 style="text-align: center;">PIECEWISE POLYNOMIALS</h3>
+
+      <p>
+      Now that we’ve talked about knots and degrees, we can bring the two ideas together with something called piecewise polynomials.
+      </p>
+
+
+      <p>
+        The word piecewise might sound a little complicated, but it simply means we’re fitting different equations to different pieces of the data. 
+        This basically means that between each pair of knots, the spline will fit its own polynomial curve (have its own equation). And then all together, 
+        those sections form one overall curve.
+      </p>
+
+
+      <p>
+        Think of piecewise polynomials like building a road through a hilly landscape. Rather than trying to pave one giant curve that has to twist and 
+        turn perfectly over every hill, you divide the path into smaller sections and shape each one separately. Then, when you connect all the sections, 
+        the road feels smooth and natural. That’s exactly what piecewise polynomials do with data.
+      </p>
+
+
+      <p>
+        This approach works really well because each section of the curve can adjust to what’s happening in that part of the data without changing everything else. 
+        For example, if one part of your data is going up and another part starts to level off, the spline can handle both by fitting a separate curve for each section 
+        with piecewise polynomials. The important thing is that these pieces aren’t just put together randomly. They connect at the knots in a way that keeps the whole 
+        curve smooth and continuous.
+      </p>
+
+      <h3>DIFFERENT SPLINES:</h3>
+
+      <p>
+      Now that we’ve looked at what makes splines work, let’s explore how these ideas come together in different types of splines. Each type uses these same components 
+      but applies them slightly differently to keep the model flexible and stable. 
+      </p>
+
+       <ul>
+        <li><strong>Cube Spine:</strong> A spline made up of piecewise cubic polynomials (degree 3).</li>
+        <li><strong>Natural Spline:</strong> A cubic spline with extra constraints at the boundaries.</li>
+        <li><strong>Smoothing Spline:</strong> A regularized version of a natural cubic spline.</li>
+        <li><strong>Penalized Spline (P-spline):</strong>A more general and efficient version of the smoothing spline.</li>
+      </ul>
+
+
+      <p>
+        Before we dive deeper into all the types of splines, let’s start with two of the most common ones, <strong>cubic splines</strong> and <strong>natural splines</strong>. Both use piecewise 
+        cubic polynomials, but they handle the ends of the data a little differently. 
+      </p>
+
+      <p>
+      A cubic spline uses piecewise cubic polynomials that are smooth and continuous.  In other words, the curve and its first two derivatives connect at the knots, creating a 
+      flexible and smooth overall shape. Between each pair of knots, the spline can be written as something like:
+      </p>
+
+
+      <p style="text-align: center; font-weight: bold;">f(x) = a + bx+ cx^2 + dx^3</p>
+
+      <p>
+      However, this flexibility can become a problem near the edges of the data. Since there’s less information at the boundaries, the curve can start to go out too much or behave unpredictably, 
+      sometimes creating extreme bends that don’t reflect the true pattern of the data.
+      </p>
+
+      <p>
+      A natural spline actually fixes this problem by adding constraints at the boundaries. The natural spline makes it so that the second derivative of the spline must be zero at the endpoints. 
+      This constraint forces the curve to straighten out near the edges, making it behave more linearly before the first knot and after the last one. As a result, the natural spline stays more stable at the 
+      boundaries and avoids the infinite end behavior that a regular cubic spline might create.
+      </p>
+
+
+    </div>
+
+
+      <!-- Side-by-side spline vs polynomial -->
+  <section class="side_by_side_section">
+    <div class="plot-box">
+      <h2>Without Spline Regression</h2>
+      <div id="no_spline_plot"></div>
+    </div>
+    <div class="plot-box">
+      <h2>With Spline Regression</h2>
+      <div id="with_spline_plot"></div>
+    </div>
+  </section>
+
+
+<div class="blog-container">
+
+  <h3>Extensions / Advanced Concepts</h3>
+
+<p>
+Smoothing splines, however, are a special type of spline regression. For cubic and natural splines, we have to decide where to put these 
+knots, or where to put these special points that split our curves. We use different polynomial functions that describe the local trends of the curve, 
+separated by the knots.
+</p>
+
+<p>
+The smoothing spline, in order to avoid having to “choose” how to separate our nonlinear regression, lets us select the maximum number of knots at K = n, 
+mapping a knot at every data point. 
+</p>
+
+<p>
+While the smoothing splines would theoretically gives us the “perfect” function that perfectly interpolates the data in a very local and granular scale, 
+the line of best fit becomes way too “over-fitted” and wiggly. All data have unexplained noise, or errors. While regression lines normally account for errors 
+to explain the general pattern that exists in the data, smoothing splines overfit by mapping the errors as part of the line of best fit, rather than describing 
+the pattern that exists in the data. In a way, smoothing splines assume that the data is error-less, and that every data point is equally meaningful.
+</p>
+
+
+<p>
+To address overfitting, smoothing splines incorporate what is called regularizing, where we use what is called a penalty term in order to control how much the line 
+bends. The penalty term controls the smoothness of the line by penalizing large second derivatives. The best way tho think of the smoothing spline is a regularized 
+version of a natural cubic spline.To regularize, you minimize the following equation:
+</p>
+
+
+<p style="text-align: center; font-weight: bold;"> SSE + λ∫[f′′(x)]^2dx </p>
+
+<p>
+The first part is the sum of squared errors, which can be written as ∑(yi​−ŷi)^2 and the second part penalizes curvature The equation seeks to 
+minimize errors in the data (the SSE), and the penalizing term penalizes curvature in the function.
+
+</p>
+
+<p>
+The important thing to note is that lambda (λ) can be chosen.When is equal to 0, it means that splines pass through every data point (overfitting), and 
+when lambda is large, the line becomes almost a straight line (underfitting). Ideally, you find a lambda that is in between that so that you find a 
+smooth, balanced curve that truly captures the data.
+</p>
+
+</div>
+
+<!-- New Smoothing & P-Spline Interactive -->
+  <section class="single_plot_section">
+  <h3>Smoothing Splines and P-Splines Demo</h3>
+
+  <div class="controls">
+    <label for="spline_knots">Number of Knots: <span id="spline_knots_val">10</span></label>
+    <input type="range" id="spline_knots" min="3" max="20" value="10">
+
+    <label for="spline_lambda">Smoothing Factor (λ): <span id="spline_lambda_val">10</span></label>
+    <input type="range" id="spline_lambda" min="0" max="100" value="10" step="1">
+  </div>
+
+  <div class="plot-box">
+    <div id="spline_demo_plot"></div>
+  </div>
+</section>
+
+
+  <div class="blog-container">
+
+      <h3>Applications in the Real World</h3>
+
+      <p>
+        Spline regression is widely used in fields where relationships between variables are smooth but nonlinear. Some examples of spline regression in the real world are in finance and economics, 
+        for modeling stock prices, or yield curves; and in medicine for dose-response curves and growth trends.  Overall, spline regression is ideal for capturing complex, nonlinear trends and 
+        continuous data across many fields.
+
+      </p>
+      
+      <h3>Insights & Summary</h3>
+
+      <p>
+        Spline Regression allows us to model non-linear relationships between variables, and can be able to capture more complex patterns and relationships 
+        which a simple linear regression would not be able to do. It can do so by dividing the predictors into different intervals, and fit simple 
+        functions like polynomials into each of those intervals. 
+      </p>
+
+
+      <p>
+        Some pitfalls of spline regression is that if too many knots are being used, then splines can overfit, making the model capture noise and fail to 
+        generalize to new, unseen data. Choosing the location of the knots can also strongly affect the model. A poorly chosen location of a knot could be, 
+        too many knots in one interval or too little knots in intervals with sharp changes. These issues can cause the model to miss important trends or 
+        even create unnatural bends. Another potential issue of spline regression is that it increases the number of parameters and makes the model more 
+        complex. This becomes harder to explain the relationship between two variables in simple terms. 
+      </p>
+
+
+      <p>
+        When using spline regression, it is important to be mindful of the number and placement of knots. Spline regression can model complex nonlinear 
+        relationships very effectively, but careful attention is required in choosing how many knots to use, how to divide the predictor variable into 
+        intervals, and how to interpret the results, which can become quite complex. Additionally, other potential pitfalls, such as overfitting or 
+        unnatural bends in the curve, should be considered.
+      </p>
+
+      <h3>Try It Yourself</h3>
+      <p>
+        Adjust the <strong>number of knots</strong>, <strong>degree</strong>, and <strong>model type</strong>
+        in the controls above. Watch how the fitted curve and residuals change, and compare the R² and RMSE.
+      </p>
+
+  </div>
+
   <!-- Controls -->
-  <section class="controls">
+  <section class="controls try-controls">
     <label>
       Number of Knots
       <input type="range" id="knots" min="1" max="10" step="1" value="3" />
@@ -45,8 +350,9 @@
     </label>
   </section>
 
-  <!-- Plots -->
-  <section class="plots">
+
+  <!-- Fitted Curve and Residuals side by side -->
+  <section class="try-plots">
     <div class="plot-box">
       <h2>Fitted Curve</h2>
       <div id="fit_plot"></div>
@@ -57,62 +363,14 @@
     </div>
   </section>
 
-  <!-- Metrics -->
-  <section id="metrics">
+  <!-- Metrics table -->
+  <section id="metrics" class="try-metrics">
     <h2 style="text-align:center;">Model Metrics</h2>
     <table id="metrics_table"></table>
   </section>
 
-  <!-- Blog -->
-  <section id="blog">
-    <h2>📖 Blog: Understanding Regression Splines</h2>
-    <p>
-      Regression splines provide a flexible way to model nonlinear relationships between predictors
-      and a response variable. Instead of fitting one global polynomial, splines divide the input
-      space into segments defined by <strong>knots</strong>.
-    </p>
-
-    <h3>Key Concepts</h3>
-    <ul>
-      <li><strong>Knots:</strong> Points where the piecewise polynomials join.</li>
-      <li><strong>Degree:</strong> The order of polynomial used (linear, quadratic, cubic).</li>
-      <li><strong>OLS:</strong> Fits a straight line using least squares.</li>
-      <li><strong>Polynomial regression:</strong> Fits one global polynomial.</li>
-      <li><strong>Cubic spline:</strong> Fits piecewise cubic polynomials joined at knots.</li>
-      <li><strong>Natural spline:</strong> A cubic spline constrained to be linear beyond the boundary knots.</li>
-    </ul>
-
-    <h3>Why Splines?</h3>
-    <p>
-      Splines strike a balance between flexibility and interpretability. Too few knots may underfit
-      the data, while too many can lead to overfitting. Natural splines reduce boundary artifacts
-      by constraining the curve at the edges.
-    </p>
-
-    <h3>Metrics to Compare Models</h3>
-    <ul>
-      <li><strong>R²:</strong> Proportion of variance explained by the model.</li>
-      <li><strong>RMSE:</strong> Root Mean Squared Error, a measure of prediction error size.</li>
-    </ul>
-
-    <h3>Try It Yourself</h3>
-    <p>
-      Adjust the <strong>number of knots</strong>, <strong>degree</strong>, and <strong>model type</strong>
-      in the controls above. Watch how the fitted curve and residuals change, and compare the R² and RMSE.
-    </p>
-
-    <h3>Compare Cubic vs Natural Splines</h3>
-    <p>
-      Adjust the controls above to see how cubic and natural splines differ on the same dataset.
-      Notice how natural splines reduce extreme curvature near the boundaries.
-    </p>
-    <div class="plot-box">
-      <div id="spline_comparison_plot"></div>
-    </div>
-  </section>
 
   <!-- app.js must be loaded after math.js and Plotly -->
   <script src="app.js"></script>
 </body>
 </html>
-
