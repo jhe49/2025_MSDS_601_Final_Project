@@ -215,3 +215,40 @@ input[type="range"] {
 }
 
 
+.references {
+  max-width: 900px;
+  margin: 3rem auto;
+  padding: 1.5rem;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.references h2 {
+  text-align: center;
+  margin-bottom: 1rem;
+  font-size: 1.8rem;
+  color: #1e293b;
+}
+
+.references ul {
+  list-style-type: disc;
+  padding-left: 2rem;
+  color: #334155;
+  line-height: 1.6;
+}
+
+.references li + li {
+  margin-top: 0.8rem;
+}
+
+.references a {
+  color: #2563eb;  /* match your link color or theme */
+  text-decoration: none;
+}
+
+.references a:hover {
+  text-decoration: underline;
+}
+
+

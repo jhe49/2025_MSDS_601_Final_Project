@@ -231,7 +231,7 @@ mapping a knot at every data point.
 </p>
 
 <p>
-While the smoothing splines would theoretically gives us the “perfect” function that perfectly interpolates the data in a very local and granular scale, 
+While the smoothing splines would theoretically give us the “perfect” function that perfectly interpolates the data in a very local and granular scale, 
 the line of best fit becomes way too “over-fitted” and wiggly. All data have unexplained noise, or errors. While regression lines normally account for errors 
 to explain the general pattern that exists in the data, smoothing splines overfit by mapping the errors as part of the line of best fit, rather than describing 
 the pattern that exists in the data. In a way, smoothing splines assume that the data is error-less, and that every data point is equally meaningful.
@@ -258,6 +258,9 @@ The important thing to note is that lambda (λ) can be chosen.When is equal to 0
 when lambda is large, the line becomes almost a straight line (underfitting). Ideally, you find a lambda that is in between that so that you find a 
 smooth, balanced curve that truly captures the data.
 </p>
+
+
+
 
 </div>
 
@@ -368,6 +371,18 @@ smooth, balanced curve that truly captures the data.
     <h2 style="text-align:center;">Model Metrics</h2>
     <table id="metrics_table"></table>
   </section>
+
+
+<section class="references">
+  <h2>References</h2>
+  <ul>
+    <li><a href="https://medium.com/codex/introducing-splines-to-describe-nonlinear-relationships-e8b9c6edbacc" target="_blank">Introducing Splines to Describe Nonlinear Relationships (Medium)</a></li>
+    <li><a href="https://andrewcharlesjones.github.io/journal/smoothing-splines.html" target="_blank">Smoothing Splines — Andrew Charles Jones</a></li>
+    <li><a href="https://www.publichealth.columbia.edu/research/population-health-methods/spline-regression" target="_blank">Spline Regression — Columbia Public Health</a></li>
+    <li><a href="https://bookdown.org/ssjackson300/Machine-Learning-Lecture-Notes/splines.html" target="_blank">Machine Learning Lecture Notes: Splines</a></li>
+  </ul>
+</section>
+
 
 
   <!-- app.js must be loaded after math.js and Plotly -->
